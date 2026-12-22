@@ -18,7 +18,9 @@ class UserServiceValidator extends ServiceValidator
         $errorMessages = [];
         $user = $this->repository->getByEmail($data["email"]);
 
-        if (!$user->email_verified_at) {
+        if (!$user) {
+            $errorMessages[] = ["verification" => "User not found"];
+        } elseif (!$user->email_verified_at) {
             $errorMessages[] = ["verification" => "User not verified"];
         }
 

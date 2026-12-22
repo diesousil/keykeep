@@ -25,6 +25,11 @@ class UserService extends Service
         auth('api')->logout();
     }
 
+    public function getCurrentUser()
+    {
+        return auth('api')->user();
+    }
+
     public function login(array $data): array
     {
         $this->validator->validateLogin($data);
@@ -42,6 +47,7 @@ class UserService extends Service
 
         return [
             'access_token' => $token,
+            'user'         => auth('api')->user(),
             'expires_in'   => $this->generateExpiration() * 60,
         ];
     }

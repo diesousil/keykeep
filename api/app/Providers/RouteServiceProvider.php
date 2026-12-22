@@ -28,6 +28,9 @@ class RouteServiceProvider extends ServiceProvider
                         return env("APP_APIVERSION");
                     });
 
+                    Route::prefix('/')
+                        ->group(base_path('routes/api/api.php'));
+
                     Route::prefix('/access')
                         ->group(base_path('routes/api/access.php'));
 

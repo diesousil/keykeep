@@ -13,7 +13,7 @@ class UserRepository extends Repository
         parent::__construct($model);
     }
 
-    public function getByEmail(string $email): User
+    public function getByEmail(string $email): ?User
     {
         return $this->model->where("email", $email)->first();
     }

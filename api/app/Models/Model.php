@@ -13,6 +13,12 @@ class Model extends EloquentModel
     use HasUuids;
     use SoftDeletes;
 
+
+    protected $hidden = [
+        'created_at',
+        'updated_at',
+        'deleted_at',
+    ];
     public function scopeSearch(Builder $query, array $fields = [], string $search = null)
     {
         if (!$search || count($fields) == 0) {

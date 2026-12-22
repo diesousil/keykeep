@@ -29,6 +29,17 @@ class User extends Authenticatable implements JWTSubject
             'two_factor_confirmed_at' => 'datetime',
     ];
 
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'two_factor_recovery_codes',
+        'two_factor_secret',
+        'created_at',
+        'updated_at',
+        'deleted_at',
+        'email_verified_at'
+    ];
+
     public function getJWTIdentifier()
     {
         return $this->id;

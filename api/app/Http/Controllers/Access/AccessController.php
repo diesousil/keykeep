@@ -38,4 +38,15 @@ class AccessController extends Controller
 
         return response()->json(['message' => 'Logged out'])->withCookie($cookie);
     }
+
+    public function me(UserService $service): JsonResponse
+    {
+        $user = $service->getCurrentUser();
+
+        if (!$user) {
+            return response()->json(['message' => 'User not authenticated'], 401);
+        }
+
+        return response()->json(['user' => $user]);
+    }
 }

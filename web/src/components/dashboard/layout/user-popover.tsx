@@ -76,7 +76,7 @@ export function UserPopover({ anchorEl, onClose, open }: UserPopoverProps): Reac
           </ListItemIcon>
           Profile
         </MenuItem>
-        <MenuItem onClick={handleSignOut}>
+        <MenuItem component={RouterLink} href={paths.user.logout} onClick={onClose}>
           <ListItemIcon>
             <SignOutIcon fontSize="var(--icon-fontSize-md)" />
           </ListItemIcon>

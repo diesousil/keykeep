@@ -19,8 +19,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { z as zod } from 'zod';
 
 import { paths } from '@/paths';
-import { authClient } from '@/lib/auth/client';
 import { useUser } from '@/hooks/use-user';
+import { authenticationApi } from '../api/authenticationApi';
 
 const schema = zod.object({
   email: zod.string().min(1, { message: 'Email is required' }).email(),
@@ -29,16 +29,15 @@ const schema = zod.object({
 
 type Values = zod.infer<typeof schema>;
 
-const defaultValues = { email: 'sofia@devias.io', password: 'Secret1' } satisfies Values;
+const defaultValues = { email: 'your@email.com', password: 'YourSecret' } satisfies Values;
+
 
 export function SignInForm(): React.JSX.Element {
   const router = useRouter();
-
   const { checkSession } = useUser();
-
   const [showPassword, setShowPassword] = React.useState<boolean>();
-
   const [isPending, setIsPending] = React.useState<boolean>(false);
+  const [validationMessage, setValidationMessage] = React.useState("")
 
   const {
     control,
@@ -50,23 +49,17 @@ export function SignInForm(): React.JSX.Element {
   const onSubmit = React.useCallback(
     async (values: Values): Promise<void> => {
       setIsPending(true);
+      const response = await authenticationApi.signInWithPassword(values);
 
-      const { error } = await authClient.signInWithPassword(values);
-
-      if (error) {
-        setError('root', { type: 'server', message: error });
-        setIsPending(false);
-        return;
+      if (!response.ok) {
+        setValidationMessage("Invalid email or password.")
       }
 
-      // Refresh the auth state
       await checkSession?.();
-
-      // UserProvider, for this case, will not refresh the router
-      // After refresh, GuestGuard will handle the redirect
       router.refresh();
+      setIsPending(false);
     },
-    [checkSession, router, setError]
+    [checkSession, router, setError, setValidationMessage]
   );
 
   return (
@@ -138,16 +131,14 @@ export function SignInForm(): React.JSX.Element {
           </Button>
         </Stack>
       </form>
-      <Alert color="warning">
-        Use{' '}
-        <Typography component="span" sx={{ fontWeight: 700 }} variant="inherit">
-          sofia@devias.io
-        </Typography>{' '}
-        with password{' '}
-        <Typography component="span" sx={{ fontWeight: 700 }} variant="inherit">
-          Secret1
-        </Typography>
-      </Alert>
+      {validationMessage != "" ?
+        <Alert color="error" className={validationMessage != "" ? "" : "hide"}>
+          <Typography component="span" sx={{ fontWeight: 700 }} variant="inherit">
+            {validationMessage}
+          </Typography>
+        </Alert> : ""
+      }
+
     </Stack>
   );
 }

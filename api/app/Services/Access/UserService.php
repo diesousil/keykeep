@@ -20,6 +20,11 @@ class UserService extends Service
         return ceil(config('jwt.ttl') / 60);
     }
 
+    public function logout(): void
+    {
+        auth('api')->logout();
+    }
+
     public function login(array $data): array
     {
         $this->validator->validateLogin($data);
@@ -37,8 +42,7 @@ class UserService extends Service
 
         return [
             'access_token' => $token,
-            'token_type'   => 'bearer',
-            'expires_in'   => $this->generateExpiration() . ' hours',
+            'expires_in'   => $this->generateExpiration() * 60,
         ];
     }
 }

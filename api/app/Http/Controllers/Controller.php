@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Cookie;
 use App\Http\Responses\Resources\Resource;
 use App\Models\Model;
 use InvalidArgumentException;
@@ -66,5 +67,20 @@ abstract class Controller
             'success' => false,
             'error'   => $message,
         ], $statusCode);
+    }
+
+    public function setCookie(string $key, string $value, int $expirationInMinutes)
+    {
+        return new Cookie(
+            $key,                      // nome do cookie
+            $value,                    // valor (o JWT)
+            (new \DateTime('now'))->modify("+{$expirationInMinutes} minutes"), // expiração em segundos
+            '/',                       // path
+            null,                      // domain (null = atual)
+            false,                      // secure (true em produção com HTTPS)
+            true,                      // httpOnly (IMPORTANTE: impede acesso via JS)
+            false,                     // raw
+            'lax'                      // sameSite: 'lax' | 'strict' | 'none'
+        );
     }
 }

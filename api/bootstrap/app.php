@@ -3,6 +3,7 @@
 use App\Exceptions\Handler;
 use Illuminate\Contracts\Debug\ExceptionHandler as ExceptionHandlerContract;
 use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\ReadTokenFromCookie;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,11 +17,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->prepend(ReadTokenFromCookie::class);
 
-        $middleware->web(append: [
-            HandleAppearance::class,
-            AddLinkHeadersForPreloadedAssets::class,
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

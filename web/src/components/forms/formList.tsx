@@ -12,7 +12,7 @@ import {
     Typography,
     Skeleton,
 } from '@mui/material';
-
+import { Fragment } from 'react';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 
@@ -33,11 +33,14 @@ interface PaginationProps {
     onRowsPerPageChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
+type CustomButtonRenderer<T = unknown> = (row: T) => React.ReactNode;
+
 export default function FormList<T extends Record<string, unknown>>({
     columns,
     rows,
     onEdit,
     onDelete,
+    customButtons,
     getRowId = (row: T) => row.id as string,
     loading = false,
     pagination,
@@ -46,6 +49,7 @@ export default function FormList<T extends Record<string, unknown>>({
     rows: T[];
     onEdit?: (row: T) => void;
     onDelete?: (row: T) => void;
+    customButtons?: CustomButtonRenderer<T>[];
     getRowId?: (row: T) => string;
     loading?: boolean;
     pagination?: PaginationProps;
@@ -153,6 +157,10 @@ export default function FormList<T extends Record<string, unknown>>({
                                         justifyContent="flex-end"
                                         spacing={1}
                                     >
+                                        {customButtons?.map((render, i) => (
+                                            <Fragment key={i}>{render(row)}</Fragment>
+                                        ))}
+
                                         {onEdit && (
                                             <IconButton
                                                 aria-label="Editar"
@@ -173,6 +181,7 @@ export default function FormList<T extends Record<string, unknown>>({
                                                 <DeleteOutlineIcon />
                                             </IconButton>
                                         )}
+
                                     </Stack>
                                 </TableCell>
                             </TableRow>

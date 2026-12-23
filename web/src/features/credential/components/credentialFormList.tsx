@@ -1,5 +1,7 @@
 'use client';
 
+import PasswordOutlined from '@mui/icons-material/PasswordOutlined';
+import { IconButton } from '@mui/material';
 import * as React from 'react';
 import FormList from '@/components/forms/formList';
 import Button from '@mui/material/Button';
@@ -65,7 +67,7 @@ export default function CredentialFormList(): React.JSX.Element {
                         setPagination(prev => ({ ...prev, total: response.data.meta!.total }));
                     }
                 } else {
-                    setError('Erro ao buscar credenciais');
+                    setError('Error while retreaving credentials');
                     setRows([]);
                 }
             } else {
@@ -76,13 +78,13 @@ export default function CredentialFormList(): React.JSX.Element {
                         setPagination(prev => ({ ...prev, total: response.data.meta!.total }));
                     }
                 } else {
-                    setError('Erro ao buscar credenciais');
+                    setError('Error while retreaving credentials');
                     setRows([]);
                 }
             }
         } catch (err) {
             console.error('Error fetching credentials:', err);
-            setError('Erro ao carregar credenciais');
+            setError('Error while retreaving credentials');
             setRows([]);
         } finally {
             setLoading(false);
@@ -112,10 +114,9 @@ export default function CredentialFormList(): React.JSX.Element {
             if (response.ok) {
                 fetchCredentials();
             } else {
-                throw new Error('Erro ao criar credencial');
+                throw new Error('Error while trying to create new credential');
             }
         } catch (err) {
-            console.error('Error creating credential:', err);
             throw err;
         } finally {
             setFormLoading(false);
@@ -133,7 +134,6 @@ export default function CredentialFormList(): React.JSX.Element {
                 throw new Error('Erro ao atualizar credencial');
             }
         } catch (err) {
-            console.error('Error editing credential:', err);
             throw err;
         } finally {
             setFormLoading(false);
@@ -141,7 +141,7 @@ export default function CredentialFormList(): React.JSX.Element {
     };
 
     const handleDelete = async (credential: CredentialRow) => {
-        if (!window.confirm(`Tem certeza que deseja excluir "${credential.title}"?`)) {
+        if (!window.confirm(`Are you sure about deleting credential "${credential.title}"?`)) {
             return;
         }
         try {
@@ -149,10 +149,9 @@ export default function CredentialFormList(): React.JSX.Element {
             if (response.ok) {
                 fetchCredentials();
             } else {
-                throw new Error('Erro ao excluir credencial');
+                throw new Error('Error while deleting credential');
             }
         } catch (err) {
-            console.error('Error deleting credential:', err);
             alert('Erro ao excluir credencial');
         }
     };
@@ -194,8 +193,8 @@ export default function CredentialFormList(): React.JSX.Element {
     };
 
     const columns = [
-        { field: 'title', headerName: 'Título', flex: 1 },
-        { field: 'username', headerName: 'Usuário/Email', flex: 1 },
+        { field: 'title', headerName: 'Title', flex: 1 },
+        { field: 'username', headerName: 'Username/Email', flex: 1 },
         { field: 'url', headerName: 'URL', flex: 1 },
         {
             field: 'tags',
@@ -209,6 +208,23 @@ export default function CredentialFormList(): React.JSX.Element {
         },
     ];
 
+    const handlePasswordView = (row: CredentialRow) => {
+        console.log("view");
+        console.log(row);
+    }
+
+    const passwordViewButton = function (row: CredentialRow): React.JSX.Element {
+        return (
+            <IconButton
+                aria-label="Ver senha"
+                onClick={() => handlePasswordView(row)}
+                disabled={loading}
+            >
+                <PasswordOutlined />
+            </IconButton>
+        );  
+    }
+
     return (
         <Box>
             <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ mb: 3 }}>
@@ -220,7 +236,7 @@ export default function CredentialFormList(): React.JSX.Element {
 
             <Box component="form" onSubmit={handleSearch} sx={{ mb: 3 }}>
                 <TextField
-                    placeholder="Buscar credenciais..."
+                    placeholder="Search credentials..."
                     value={searchTerm}
                     onChange={handleSearchChange}
                     size="small"
@@ -243,6 +259,7 @@ export default function CredentialFormList(): React.JSX.Element {
                 rows={rows}
                 onEdit={openEditDialog}
                 onDelete={handleDelete}
+                customButtons={[passwordViewButton]}
                 loading={loading}
                 pagination={{
                     page: pagination.page,
@@ -261,7 +278,7 @@ export default function CredentialFormList(): React.JSX.Element {
                 initialData={editingCredential}
                 availableTags={availableTags}
                 loading={formLoading}
-                title={formMode === 'create' ? 'Nova Credencial' : 'Editar Credencial'}
+                title={formMode === 'create' ? 'New credential' : 'Edit credential'}
             />
         </Box>
     );

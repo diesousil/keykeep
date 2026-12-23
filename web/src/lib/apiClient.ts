@@ -94,6 +94,10 @@ export default class ApiClient {
         return this.request<T>(endpoint, { ...options, method: 'PUT', body: JSON.stringify(body) });
     }
 
+    patch<T, B = unknown>(endpoint: string, body: B, options?: RequestInit): Promise<ApiResponse<T>> {
+        return this.request<T>(endpoint, { ...options, method: 'PATCH', body: JSON.stringify(body) });
+    }
+
     delete<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
         return this.request<T>(endpoint, { ...options, method: 'DELETE' });
     }

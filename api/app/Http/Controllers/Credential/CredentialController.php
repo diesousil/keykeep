@@ -63,6 +63,7 @@ class CredentialController extends Controller
         int|string $id,
         CredentialService $service
     ) {
+        $this->setIgnoreResource(true);
         return $this->success($service->getPassword($id));
     }
 

@@ -18,13 +18,13 @@ interface PasswordViewFormProps {
 }
 
 export function PasswordViewForm({ open, onClose, password, title }: PasswordViewFormProps): React.JSX.Element {
-	const handleClose = (event: React.SyntheticEvent, reason: string) => {
+	const handleClose = () => {
 		onClose();
 	};
 
 	return (
 		<Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-			<DialogTitle>Visualizar senha</DialogTitle>
+			<DialogTitle>Visualizar senha: {title}</DialogTitle>
 			<form>
 				<DialogContent dividers>
 					<Stack spacing={3} sx={{ pt: 1 }}>

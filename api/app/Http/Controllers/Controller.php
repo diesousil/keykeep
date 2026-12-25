@@ -15,6 +15,11 @@ use InvalidArgumentException;
 
 abstract class Controller
 {
+    private bool $ignoreResource = false;
+    
+    protected function setIgnoreResource(bool $ignoreResource) {
+        $this->ignoreResource = $ignoreResource; 
+    }
     protected function getResourceClass(): ?string
     {
         return null;
@@ -33,7 +38,7 @@ abstract class Controller
     {
         $resourceClass = $this->getResourceClass();
 
-        if (!$resourceClass || is_bool($data)) {
+        if (!$resourceClass || is_bool($data) || $this->ignoreResource) {
             return response()->json([
                 'success' => true,
                 'data'    => $data,

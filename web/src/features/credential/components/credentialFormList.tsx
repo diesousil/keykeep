@@ -225,10 +225,13 @@ export default function CredentialFormList(): React.JSX.Element {
 		},
 	];
 
-	const handlePasswordView = (row: CredentialRow) => {
-		const response = credentialApi.getPassword(row.id);
+	const handlePasswordView = async (row: CredentialRow) => {
+		const response = await credentialApi.getPassword(row.id);
 		if (response.ok && response.data) {
-			setCurrentPasswordData((response.data.data || []).map(toCredentialRow));
+			setCurrentPasswordData({
+				password: response.data.data,
+				title: row.title
+			});
 		} else {
 			setError("Error while retreaving credentials");
 			setRows([]);
@@ -307,7 +310,7 @@ export default function CredentialFormList(): React.JSX.Element {
 				open={passwordViewDialogOpen}
 				onClose={closeDialog}
 				password={currentPasswordData?.password || ""}
-				title={"Visualizar senha: " + currentPasswordData?.title}
+				title={currentPasswordData?.title || ""}
 			/>
 		</Box>
 	);

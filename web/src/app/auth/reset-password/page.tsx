@@ -1,19 +1,15 @@
-import * as React from 'react';
-import type { Metadata } from 'next';
+"use client";
 
-import { config } from '@/config';
-import { GuestGuard } from '@/components/auth/guest-guard';
-import { Layout } from '@/components/auth/layout';
-import { ResetPasswordForm } from '@/components/auth/reset-password-form';
-
-export const metadata = { title: `Reset password | Auth | ${config.site.name}` } satisfies Metadata;
+import * as React from "react";
+import { useSearchParams } from "next/navigation";
+import { GuestGuard } from "@/features/authentication/components/guestGuard";
+import { ResetPasswordForm } from "@/features/authentication/components/resetPasswordForm";
+import { UpdatePasswordForm } from "@/features/authentication/components/update-password-form";
 
 export default function Page(): React.JSX.Element {
-  return (
-    <Layout>
-      <GuestGuard>
-        <ResetPasswordForm />
-      </GuestGuard>
-    </Layout>
-  );
+	const searchParams = useSearchParams();
+	const token = searchParams.get("token");
+	const email = searchParams.get("email");
+
+	return <GuestGuard>{token && email ? <UpdatePasswordForm /> : <ResetPasswordForm />}</GuestGuard>;
 }

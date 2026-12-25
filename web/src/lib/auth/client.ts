@@ -1,98 +1,110 @@
-'use client';
+"use client";
 
-import type { User } from '@/types/user';
-
-function generateToken(): string {
-  const arr = new Uint8Array(12);
-  globalThis.crypto.getRandomValues(arr);
-  return Array.from(arr, (v) => v.toString(16).padStart(2, '0')).join('');
-}
-
-const user = {
-  id: 'USR-000',
-  avatar: '/assets/avatar.png',
-  firstName: 'Sofia',
-  lastName: 'Rivers',
-  email: 'sofia@devias.io',
-} satisfies User;
-
-export interface SignUpParams {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-}
+import type { User } from "@/types/user";
+import { apiClient } from "@/lib/apiClient";
 
 export interface SignInWithOAuthParams {
-  provider: 'google' | 'discord';
+	provider: "google" | "discord";
 }
 
 export interface SignInWithPasswordParams {
-  email: string;
-  password: string;
+	email: string;
+	password: string;
 }
 
 export interface ResetPasswordParams {
-  email: string;
+	email: string;
+}
+
+export interface UpdatePasswordParams {
+	token: string;
+	email: string;
+	password: string;
+	password_confirmation: string;
 }
 
 class AuthClient {
-  async signUp(_: SignUpParams): Promise<{ error?: string }> {
-    // Make API request
 
-    // We do not handle the API, so we'll just generate a token and store it in localStorage.
-    const token = generateToken();
-    localStorage.setItem('custom-auth-token', token);
+	async signInWithOAuth(_: SignInWithOAuthParams): Promise<{ error?: string }> {
+		return { error: "Social authentication not implemented" };
+	}
 
-    return {};
-  }
+	async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
+		const response = await apiClient.post("/login", {
+			email: params.email,
+			password: params.password,
+		});
 
-  async signInWithOAuth(_: SignInWithOAuthParams): Promise<{ error?: string }> {
-    return { error: 'Social authentication not implemented' };
-  }
+		if (!response.ok) {
+			const errorData = response.data as { message?: string; errors?: Record<string, string[]> };
+			if (errorData?.errors) {
+				const firstError = Object.values(errorData.errors)[0]?.[0];
+				return { error: firstError || "Invalid credentials" };
+			}
+			return { error: errorData?.message || "Invalid credentials" };
+		}
 
-  async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
-    const { email, password } = params;
+		return {};
+	}
 
-    // Make API request
+	async resetPassword(params: ResetPasswordParams): Promise<{ error?: string }> {
+		const response = await apiClient.post("/password/forgot", {
+			email: params.email,
+		});
 
-    // We do not handle the API, so we'll check if the credentials match with the hardcoded ones.
-    if (email !== 'sofia@devias.io' || password !== 'Secret1') {
-      return { error: 'Invalid credentials' };
-    }
+		if (!response.ok) {
+			const errorData = response.data as { message?: string; errors?: Record<string, string[]> };
+			if (errorData?.errors) {
+				const firstError = Object.values(errorData.errors)[0]?.[0];
+				return { error: firstError || "Failed to send reset link" };
+			}
+			return { error: errorData?.message || "Failed to send reset link" };
+		}
 
-    const token = generateToken();
-    localStorage.setItem('custom-auth-token', token);
+		return {};
+	}
 
-    return {};
-  }
+	async updatePassword(params: UpdatePasswordParams): Promise<{ error?: string }> {
+		const response = await apiClient.post("/password/reset", {
+			token: params.token,
+			email: params.email,
+			password: params.password,
+			password_confirmation: params.password_confirmation,
+		});
 
-  async resetPassword(_: ResetPasswordParams): Promise<{ error?: string }> {
-    return { error: 'Password reset not implemented' };
-  }
+		if (!response.ok) {
+			const errorData = response.data as { message?: string; errors?: Record<string, string[]> };
+			if (errorData?.errors) {
+				const firstError = Object.values(errorData.errors)[0]?.[0];
+				return { error: firstError || "Failed to reset password" };
+			}
+			return { error: errorData?.message || "Failed to reset password" };
+		}
 
-  async updatePassword(_: ResetPasswordParams): Promise<{ error?: string }> {
-    return { error: 'Update reset not implemented' };
-  }
+		return {};
+	}
 
-  async getUser(): Promise<{ data?: User | null; error?: string }> {
-    // Make API request
+	async getUser(): Promise<{ data?: User | null; error?: string }> {
+		const response = await apiClient.get("/me");
 
-    // We do not handle the API, so just check if we have a token in localStorage.
-    const token = localStorage.getItem('custom-auth-token');
+		if (!response.ok) {
+			return { data: null };
+		}
 
-    if (!token) {
-      return { data: null };
-    }
+		const userData = response.data as { user?: User };
+		return { data: userData?.user ?? null };
+	}
 
-    return { data: user };
-  }
+	async signOut(): Promise<{ error?: string }> {
+		const response = await apiClient.post("/logout", {});
 
-  async signOut(): Promise<{ error?: string }> {
-    localStorage.removeItem('custom-auth-token');
+		if (!response.ok) {
+			const errorData = response.data as { message?: string };
+			return { error: errorData?.message || "Logout failed" };
+		}
 
-    return {};
-  }
+		return {};
+	}
 }
 
 export const authClient = new AuthClient();

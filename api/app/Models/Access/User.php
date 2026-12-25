@@ -18,15 +18,16 @@ class User extends Authenticatable implements JWTSubject
     use Notifiable;
 
     protected $fillable = [
-            'name',
-            'email',
-            'password',
+        'name',
+        'lastname',
+        'email',
+        'password',
     ];
 
     protected $casts = [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'two_factor_confirmed_at' => 'datetime',
     ];
 
     protected $hidden = [

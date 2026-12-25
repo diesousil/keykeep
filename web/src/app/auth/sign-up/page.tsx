@@ -1,19 +1,16 @@
-import * as React from 'react';
-import type { Metadata } from 'next';
+"use client";
 
-import { config } from '@/config';
-import { GuestGuard } from '@/components/auth/guest-guard';
-import { Layout } from '@/components/auth/layout';
-import { SignUpForm } from '@/features/authentication/components/signUpForm';
+import * as React from "react";
+import type { Metadata } from "next";
+import { GuestGuard } from "@/features/authentication/components/guestGuard";
+import { SignUpForm } from "@/features/authentication/components/signUpForm";
 
-export const metadata = { title: `Sign up | Auth | ${config.site.name}` } satisfies Metadata;
+import { config } from "@/config";
 
 export default function Page(): React.JSX.Element {
-  return (
-    <Layout>
-      <GuestGuard>
-        <SignUpForm />
-      </GuestGuard>
-    </Layout>
-  );
+	return (
+		<GuestGuard>
+			<SignUpForm />
+		</GuestGuard>
+	);
 }

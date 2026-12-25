@@ -1,32 +1,23 @@
 "use client";
 
 import * as React from "react";
-import {
-	CreateCredentialParams,
-	Credential,
-	CredentialTag,
-	EditCredentialParams,
-} from "@/features/credential/types/credential";
+import CreateCredentialRequest from "../types/request/createCredentialRequest";
+import Credential from "../types/dto/credential";
+import CredentialTag from "../types/dto/credentialTag";
+import EditCredentialRequest from "../types/request/editCredentialRequest";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardActions from "@mui/material/CardActions";
-import CardContent from "@mui/material/CardContent";
-import CardHeader from "@mui/material/CardHeader";
 import Checkbox from "@mui/material/Checkbox";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormHelperText from "@mui/material/FormHelperText";
 import Grid from "@mui/material/Grid";
 import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
 import OutlinedInput from "@mui/material/OutlinedInput";
-import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -34,8 +25,8 @@ import Typography from "@mui/material/Typography";
 interface CredentialFormProps {
 	open: boolean;
 	onClose: () => void;
-	onCreate: (data: CreateCredentialParams) => Promise<void>;
-	onEdit: (data: EditCredentialParams) => Promise<void>;
+	onCreate: (data: CreateCredentialRequest) => Promise<void>;
+	onEdit: (data: EditCredentialRequest) => Promise<void>;
 	initialData?: Credential | null;
 	availableTags: CredentialTag[];
 	loading: boolean;
@@ -52,7 +43,7 @@ export function CredentialForm({
 	loading,
 	title,
 }: CredentialFormProps): React.JSX.Element {
-	const [formData, setFormData] = React.useState<Partial<CreateCredentialParams & EditCredentialParams>>({
+	const [formData, setFormData] = React.useState<Partial<CreateCredentialRequest & EditCredentialRequest>>({
 		title: "",
 		description: "",
 		url: "",
@@ -118,14 +109,14 @@ export function CredentialForm({
 				delete submitData.password;
 			}
 			try {
-				await onEdit(submitData as EditCredentialParams);
+				await onEdit(submitData as EditCredentialRequest);
 				onClose();
 			} catch (error) {
 				console.error("Error editing credential:", error);
 			}
 		} else {
 			try {
-				await onCreate(submitData as CreateCredentialParams);
+				await onCreate(submitData as CreateCredentialRequest);
 				onClose();
 			} catch (error) {
 				console.error("Error creating credential:", error);
@@ -226,35 +217,30 @@ export function CredentialForm({
 							</Grid>
 
 							<Grid size={{ xs: 12 }}>
-								<FormControl fullWidth>
-									<InputLabel>Descrição</InputLabel>
-									<TextField
-										multiline
-										rows={3}
-										label="Descrição"
-										name="description"
-										value={formData.description || ""}
-										onChange={(e) => handleChange("description", e.target.value)}
-										fullWidth
-										variant="outlined"
-									/>
-								</FormControl>
+								<TextField
+									multiline
+									rows={3}
+									label="Descrição"
+									name="description"
+									placeholder="Digite uma descrição..."
+									value={formData.description || ""}
+									onChange={(e) => handleChange("description", e.target.value)}
+									fullWidth
+									variant="outlined"
+								/>
 							</Grid>
 
 							<Grid size={{ xs: 12 }}>
-								<FormControl fullWidth>
-									<InputLabel>Observações</InputLabel>
-									<TextField
-										multiline
-										rows={3}
-										label="Observações"
-										name="observations"
-										value={formData.observations || ""}
-										onChange={(e) => handleChange("observations", e.target.value)}
-										fullWidth
-										variant="outlined"
-									/>
-								</FormControl>
+								<TextField
+									multiline
+									rows={3}
+									label="Observações"
+									name="observations"
+									placeholder={formData.observations || ""}
+									onChange={(e) => handleChange("observations", e.target.value)}
+									fullWidth
+									variant="outlined"
+								/>
 							</Grid>
 
 							{availableTags.length > 0 && (

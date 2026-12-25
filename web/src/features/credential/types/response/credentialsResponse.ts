@@ -1,4 +1,5 @@
 
+import Credential from "../dto/credential";
 export default interface CredentialsResponse {
     success: boolean;
     data: Credential[];

@@ -3,13 +3,6 @@
 import * as React from "react";
 import { credentialApi } from "@/features/credential/api/credentialApi";
 import { tagApi } from "@/features/credential/api/tagApi";
-import {
-	CreateCredentialParams,
-	Credential,
-	CredentialsResponse,
-	CredentialTag,
-	EditCredentialParams,
-} from "@/features/credential/types/credential";
 import AddIcon from "@mui/icons-material/Add";
 import PasswordOutlined from "@mui/icons-material/PasswordOutlined";
 import SearchIcon from "@mui/icons-material/Search";
@@ -20,7 +13,10 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-
+import CredentialTag from "../types/dto/credentialTag";
+import Credential from "../types/dto/credential";
+import CreateCredentialRequest from "../types/request/createCredentialRequest";
+import EditCredentialRequest from "../types/request/editCredentialRequest";
 import FormList from "@/components/forms/formList";
 
 import { CredentialForm } from "./credentialForm";
@@ -123,7 +119,7 @@ export default function CredentialFormList(): React.JSX.Element {
 		fetchTags();
 	}, [fetchCredentials, fetchTags]);
 
-	const handleCreate = async (data: CreateCredentialParams) => {
+	const handleCreate = async (data: CreateCredentialRequest) => {
 		setFormLoading(true);
 		try {
 			const response = await credentialApi.create(data);
@@ -139,7 +135,7 @@ export default function CredentialFormList(): React.JSX.Element {
 		}
 	};
 
-	const handleEdit = async (data: EditCredentialParams) => {
+	const handleEdit = async (data: EditCredentialRequest) => {
 		if (!editingCredential) return;
 		setFormLoading(true);
 		try {
